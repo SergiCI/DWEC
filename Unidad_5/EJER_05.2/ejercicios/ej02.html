@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería de Rick and Morty</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem; background: #f4f4f5; color: #18181b; }
+    h1 { text-align: center; }
+    #galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+    .tarjeta { background: white; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
+    .tarjeta img { display: block; width: 100%; }
+    .tarjeta h2 { font-size: 1rem; margin: 0.6rem 0.8rem 0.2rem; }
+    .tarjeta p { margin: 0 0.8rem 0.8rem; font-size: 0.9rem; }
+    .estado-alive { color: #15803d; }
+    .estado-dead { color: #b91c1c; }
+    .estado-unknown { color: #71717a; }
+  </style>
+</head>
+<body>
+  <h1>Personajes de Rick and Morty</h1>
+  <section id="galeria"></section>
+
+  <script type="module">
+    const galeria = document.querySelector('#galeria');
+
+    const crearTarjeta = (personaje) => {
+      const tarjeta = document.createElement('article');
+      tarjeta.className = 'tarjeta';
+
+      const foto = document.createElement('img');
+      foto.src = personaje.image;
+      foto.alt = personaje.name;
+
+      const nombre = document.createElement('h2');
+      nombre.textContent = personaje.name;
+
+      const datos = document.createElement('p');
+      datos.textContent = `${personaje.species} · ${personaje.status}`;
+      datos.classList.add(`estado-${personaje.status.toLowerCase()}`);
+
+      tarjeta.append(foto, nombre, datos);
+      return tarjeta;
+    };
+
+    const respuesta = await fetch('https://rickandmortyapi.com/api/character');
+    const datos = await respuesta.json();
+    galeria.append(...datos.results.map(crearTarjeta));
+
+    /*
+    Respuesta:
+    textContent escribe el texto tal cual, sin interpretarlo como HTML. Los datos vienen
+    de fuera (de la API): si un nombre contuviera etiquetas como <img onerror="...">,
+    innerHTML las ejecutaría (ataque XSS). Con textContent solo se muestran como texto.
+    */
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería de Rick and Morty</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem; background: #f4f4f5; color: #18181b; }
+    h1 { text-align: center; }
+    #galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+    .tarjeta { background: white; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
+    .tarjeta img { display: block; width: 100%; }
+    .tarjeta h2 { font-size: 1rem; margin: 0.6rem 0.8rem 0.2rem; }
+    .tarjeta p { margin: 0 0.8rem 0.8rem; font-size: 0.9rem; }
+    .estado-alive { color: #15803d; }
+    .estado-dead { color: #b91c1c; }
+    .estado-unknown { color: #71717a; }
+    .controles { text-align: center; margin-top: 1.5rem; }
+    #cargar-mas { font-size: 1rem; padding: 0.6rem 1.4rem; cursor: pointer; }
+    #cargar-mas:disabled { cursor: wait; opacity: 0.6; }
+    .error { color: #b91c1c; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Personajes de Rick and Morty</h1>
+  <section id="galeria"></section>
+
+  <div class="controles">
+    <p id="contador"></p>
+    <p id="aviso" role="status"></p>
+    <button id="cargar-mas" type="button">Cargar más</button>
+  </div>
+
+  <script type="module">
+    const galeria = document.querySelector('#galeria');
+    const contador = document.querySelector('#contador');
+    const aviso = document.querySelector('#aviso');
+    const boton = document.querySelector('#cargar-mas');
+
+    // Dirección de la siguiente página: la da la propia API en info.next
+    let siguientePagina = 'https://rickandmortyapi.com/api/character';
+
+    const crearTarjeta = (personaje) => {
+      const tarjeta = document.createElement('article');
+      tarjeta.className = 'tarjeta';
+
+      const foto = document.createElement('img');
+      foto.src = personaje.image;
+      foto.alt = personaje.name;
+
+      const nombre = document.createElement('h2');
+      nombre.textContent = personaje.name;
+
+      const datos = document.createElement('p');
+      datos.textContent = `${personaje.species} · ${personaje.status}`;
+      datos.classList.add(`estado-${personaje.status.toLowerCase()}`);
+
+      tarjeta.append(foto, nombre, datos);
+      return tarjeta;
+    };
+
+    const cargarPagina = async () => {
+      boton.disabled = true;
+      aviso.className = '';
+      aviso.textContent = 'Cargando…';
+
+      try {
+        const respuesta = await fetch(siguientePagina);
+        if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+        const datos = await respuesta.json();
+
+        galeria.append(...datos.results.map(crearTarjeta));
+        siguientePagina = datos.info.next;
+        contador.textContent = `${galeria.children.length} de ${datos.info.count} personajes`;
+        aviso.textContent = '';
+
+        if (siguientePagina === null) {
+          boton.hidden = true;
+          aviso.textContent = 'Ya están todos los personajes.';
+        }
+      } catch (error) {
+        aviso.className = 'error';
+        aviso.textContent = `No se han podido cargar los personajes (${error.message}). Pulsa «Cargar más» para reintentar.`;
+      } finally {
+        // Se reactiva tanto si va bien como si falla
+        boton.disabled = false;
+      }
+    };
+
+    boton.addEventListener('click', cargarPagina);
+    cargarPagina();
+  </script>
+</body>
+</html>
